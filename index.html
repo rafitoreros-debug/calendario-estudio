@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Estudio Visual | 23 dic - 22 ene</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .task-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .task-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+    }
+    .completed-task {
+      opacity: 0.58;
+      text-decoration: line-through;
+    }
+    .repaso-border {
+      border-style: dashed !important;
+      border-width: 1.5px !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header & Controls -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Plan de Estudio Visual</h1>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-900 text-white">
+              23 dic 2026 – 22 ene 2027
+            </span>
+          </div>
+          <p class="text-sm text-slate-500 mt-0.5">
+            4 h/día hasta el 10 ene · 2 h/día desde el 11 ene (inicio de clases) · Marca tus bloques completados
+          </p>
+        </div>
+
+        <!-- View Toggle & Progress -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <!-- Progress Bar -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 min-w-[210px]">
+            <div class="flex items-center justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-600">Progreso total</span>
+              <span id="progress-text" class="text-slate-900">0% (0/0)</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div id="progress-bar" class="bg-gradient-to-r from-emerald-500 via-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- View Switcher -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto">
+            <button id="btn-grid-view" onclick="setView('grid')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+              Cuadrícula
+            </button>
+            <button id="btn-list-view" onclick="setView('list')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+              Lista
+            </button>
+          </div>
+
+          <button onclick="resetProgress()" title="Reiniciar casillas marcadas" class="px-3 py-2 text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl border border-transparent hover:border-rose-200 transition-colors self-start sm:self-auto">
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <!-- Subject Legend / Filters -->
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">Filtrar:</span>
+        <button onclick="toggleFilter('all')" id="filter-all" class="filter-pill px-3 py-1 rounded-full text-xs font-semibold border transition-all bg-slate-900 text-white border-slate-900 shadow-sm">
+          Todas
+        </button>
+        <div id="subject-filters" class="flex flex-wrap items-center gap-2"></div>
+        <div class="hidden sm:flex items-center gap-3 ml-auto text-[11px] font-medium text-slate-500">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-4 h-3 rounded border-2 border-dashed border-slate-400 bg-slate-50 inline-block"></span>
+            Repaso
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="text-amber-500">★</span>
+            Examen
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded bg-slate-200 inline-block"></span>
+            Libre
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Quick Exam Countdown Strip -->
+    <div class="mb-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div class="bg-white border border-emerald-200 rounded-xl p-3 shadow-sm flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0">12</div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-600">Enero · Mar</div>
+          <div class="text-xs font-semibold text-slate-900 truncate">Examen Biología</div>
+        </div>
+      </div>
+      <div class="bg-white border border-blue-200 rounded-xl p-3 shadow-sm flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0">14</div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-blue-600">Enero · Jue</div>
+          <div class="text-xs font-semibold text-slate-900 truncate">Examen Física y Q.</div>
+        </div>
+      </div>
+      <div class="bg-white border border-purple-200 rounded-xl p-3 shadow-sm flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-sm shrink-0">15</div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-purple-600">Enero · Vie</div>
+          <div class="text-xs font-semibold text-slate-900 truncate">Examen Matemáticas</div>
+        </div>
+      </div>
+      <div class="bg-white border border-amber-200 rounded-xl p-3 shadow-sm flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0">21</div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-amber-600">Enero · Jue</div>
+          <div class="text-xs font-semibold text-slate-900 truncate">Examen Lengua</div>
+        </div>
+      </div>
+      <div class="bg-white border border-rose-200 rounded-xl p-3 shadow-sm flex items-center gap-3 col-span-2 sm:col-span-1">
+        <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm shrink-0">22</div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-rose-600">Enero · Vie</div>
+          <div class="text-xs font-semibold text-slate-900 truncate">Examen Geografía e H.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calendar Grid View -->
+    <div id="grid-view-container" class="space-y-6"></div>
+
+    <!-- List / Timeline View -->
+    <div id="list-view-container" class="hidden space-y-4"></div>
+  </main>
+
+  <!-- Custom Toast / Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6">
+      <h3 class="text-lg font-bold text-slate-900">¿Reiniciar progreso?</h3>
+      <p class="text-sm text-slate-600 mt-2">Se desmarcarán todos los bloques de estudio completados. Esta acción no se puede deshacer.</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">Cancelar</button>
+        <button onclick="confirmReset()" class="px-4 py-2 text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 rounded-xl transition-colors">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Tu progreso se guarda automáticamente en este navegador.</span>
+      <span>¡Mucho ánimo con los exámenes!</span>
+    </div>
+  </footer>
+
+  <script>
+    // Subject metadata and color tokens
+    const SUBJECTS = {
+      bio: {
+        name: 'Biología',
+        short: 'Bio',
+        hex: '#10b981',
+        bg: 'bg-emerald-50',
+        border: 'border-emerald-300',
+        text: 'text-emerald-800',
+        badge: 'bg-emerald-100 text-emerald-800',
+        dot: 'bg-emerald-500',
+        pillActive: 'bg-emerald-500 text-white border-emerald-500'
+      },
+      fq: {
+        name: 'Física y Química',
+        short: 'FQ',
+        hex: '#3b82f6',
+        bg: 'bg-blue-50',
+        border: 'border-blue-300',
+        text: 'text-blue-800',
+        badge: 'bg-blue-100 text-blue-800',
+        dot: 'bg-blue-500',
+        pillActive: 'bg-blue-500 text-white border-blue-500'
+      },
+      mat: {
+        name: 'Matemáticas',
+        short: 'Mat',
+        hex: '#8b5cf6',
+        bg: 'bg-purple-50',
+        border: 'border-purple-300',
+        text: 'text-purple-800',
+        badge: 'bg-purple-100 text-purple-800',
+        dot: 'bg-purple-500',
+        pillActive: 'bg-purple-500 text-white border-purple-500'
+      },
+      len: {
+        name: 'Lengua',
+        short: 'Lengua',
+        hex: '#f59e0b',
+        bg: 'bg-amber-50',
+        border: 'border-amber-300',
+        text: 'text-amber-900',
+        badge: 'bg-amber-100 text-amber-900',
+        dot: 'bg-amber-500',
+        pillActive: 'bg-amber-500 text-white border-amber-500'
+      },
+      gh: {
+        name: 'Geografía e Historia',
+        short: 'GH',
+        hex: '#f43f5e',
+        bg: 'bg-rose-50',
+        border: 'border-rose-300',
+        text: 'text-rose-800',
+        badge: 'bg-rose-100 text-rose-800',
+        dot: 'bg-rose-500',
+        pillActive: 'bg-rose-500 text-white border-rose-500'
+      },
+      ing: {
+        name: 'Inglés',
+        short: 'Inglés',
+        hex: '#06b6d4',
+        bg: 'bg-cyan-50',
+        border: 'border-cyan-300',
+        text: 'text-cyan-800',
+        badge: 'bg-cyan-100 text-cyan-800',
+        dot: 'bg-cyan-500',
+        pillActive: 'bg-cyan-500 text-white border-cyan-500'
+      }
+    };
+
+    // Exact study schedule data organized by weeks (Mon - Sun)
+    const SCHEDULE_WEEKS = [
+      {
+        title: 'Semana 1 · Inicio de Navidad (4 h/día)',
+        days: [
+          null, // Lun 21
+          null, // Mar 22
+          {
+            id: '2026-12-23', dayName: 'Mié', dateNum: '23', month: 'dic', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't1', subject: 'bio', title: 'Biomoléculas y dieta', duration: '1h', repaso: null },
+              { id: 't2', subject: 'fq', title: 'Disoluciones y mezclas', duration: '1h', repaso: null },
+              { id: 't3', subject: 'mat', title: 'Reales/racionales/irracionales', duration: '1h', repaso: null },
+              { id: 't4', subject: 'len', title: 'Bloques 1.1 y 1.2', duration: '1h', repaso: null },
+            ]
+          },
+          {
+            id: '2026-12-24', dayName: 'Jue', dateNum: '24', month: 'dic', hours: '2h', type: 'half-free', note: 'Tarde libre',
+            tasks: [
+              { id: 't5', subject: 'bio', title: 'Biomoléculas y dieta', duration: '1h', repaso: null },
+              { id: 't6', subject: 'gh', title: 'Bloque 1.5', duration: '1h', repaso: null },
+            ]
+          },
+          {
+            id: '2026-12-25', dayName: 'Vie', dateNum: '25', month: 'dic', hours: 'LIBRE', type: 'free', note: 'Descanso total (Navidad)',
+            tasks: []
+          },
+          {
+            id: '2026-12-26', dayName: 'Sáb', dateNum: '26', month: 'dic', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't7', subject: 'fq', title: 'Disoluciones y mezclas', duration: '1h', repaso: null },
+              { id: 't8', subject: 'mat', title: 'Potencias, notación científica y raíces', duration: '1h', repaso: null },
+              { id: 't9', subject: 'ing', title: 'Tema 1', duration: '1h', repaso: null },
+              { id: 't10', subject: 'bio', title: 'Biomoléculas y dieta', duration: '1h', repaso: 'Repaso 1' },
+            ]
+          },
+          {
+            id: '2026-12-27', dayName: 'Dom', dateNum: '27', month: 'dic', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't11', subject: 'len', title: 'Bloques 3.1 y 3.2', duration: '1h', repaso: null },
+              { id: 't12', subject: 'gh', title: 'Bloque 1.6', duration: '1h', repaso: null },
+              { id: 't13', subject: 'bio', title: 'Salud y enfermedad', duration: '1h', repaso: null },
+              { id: 't14', subject: 'fq', title: 'Disoluciones y mezclas', duration: '1h', repaso: 'Repaso 1' },
+            ]
+          },
+        ]
+      },
+      {
+        title: 'Semana 2 · Cierre de Año (4 h/día)',
+        days: [
+          {
+            id: '2026-12-28', dayName: 'Lun', dateNum: '28', month: 'dic', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't15', subject: 'fq', title: 'La materia y modelo atómico', duration: '1h', repaso: null },
+              { id: 't16', subject: 'mat', title: 'Reales/racionales/irracionales', duration: '1h', repaso: null },
+              { id: 't17', subject: 'len', title: 'Bloque 4.1', duration: '1h', repaso: null },
+              { id: 't18', subject: 'mat', title: 'Reales/racionales/irracionales', duration: '1h', repaso: 'Repaso 1' },
+            ]
+          },
+          {
+            id: '2026-12-29', dayName: 'Mar', dateNum: '29', month: 'dic', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't19', subject: 'bio', title: 'Salud y enfermedad', duration: '1h', repaso: null },
+              { id: 't20', subject: 'ing', title: 'Tema 2', duration: '1h', repaso: null },
+              { id: 't21', subject: 'gh', title: 'Bloque 1.7', duration: '1h', repaso: null },
+              { id: 't22', subject: 'len', title: '1.1, 1.2, 3.1, 3.2', duration: '1h', repaso: 'Repaso 1' },
+            ]
+          },
+          {
+            id: '2026-12-30', dayName: 'Mié', dateNum: '30', month: 'dic', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't23', subject: 'fq', title: 'La materia y modelo atómico', duration: '1h', repaso: null },
+              { id: 't24', subject: 'mat', title: 'Potencias, notación científica y raíces', duration: '1h', repaso: null },
+              { id: 't25', subject: 'len', title: "Sintaxis: tipos de 'se'", duration: '1h', repaso: null },
+              { id: 't26', subject: 'bio', title: 'Biomoléculas y dieta', duration: '1h', repaso: 'Repaso 2' },
+            ]
+          },
+          {
+            id: '2026-12-31', dayName: 'Jue', dateNum: '31', month: 'dic', hours: '2h', type: 'half-free', note: 'Tarde libre',
+            tasks: [
+              { id: 't27', subject: 'ing', title: 'Tema 3', duration: '1h', repaso: null },
+              { id: 't28', subject: 'gh', title: 'Bloque 1.5', duration: '1h', repaso: 'Repaso 1' },
+            ]
+          },
+          {
+            id: '2027-01-01', dayName: 'Vie', dateNum: '1', month: 'ene', hours: 'LIBRE', type: 'free', note: 'Descanso total (Año Nuevo)',
+            tasks: []
+          },
+          {
+            id: '2027-01-02', dayName: 'Sáb', dateNum: '2', month: 'ene', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't29', subject: 'len', title: 'Sintaxis 3.º ESO', duration: '1h', repaso: null },
+              { id: 't30', subject: 'fq', title: 'Disoluciones y mezclas', duration: '1h', repaso: 'Repaso 2' },
+              { id: 't31', subject: 'fq', title: 'La materia y modelo atómico', duration: '1h', repaso: 'Repaso 1' },
+              { id: 't32', subject: 'mat', title: 'Reales/racionales/irracionales', duration: '1h', repaso: 'Repaso 2' },
+            ]
+          },
+          {
+            id: '2027-01-03', dayName: 'Dom', dateNum: '3', month: 'ene', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't33', subject: 'bio', title: 'Salud y enfermedad', duration: '1h', repaso: 'Repaso 1' },
+              { id: 't34', subject: 'mat', title: 'Potencias, notación científica y raíces', duration: '1h', repaso: 'Repaso 1' },
+              { id: 't35', subject: 'ing', title: 'Temas 1 y 2', duration: '1h', repaso: 'Repaso 1' },
+              { id: 't36', subject: 'gh', title: 'Bloque 1.6', duration: '1h', repaso: 'Repaso 1' },
+            ]
+          },
+        ]
+      },
+      {
+        title: 'Semana 3 · Reyes y Recta Final de Repasos (4 h/día)',
+        days: [
+          {
+            id: '2027-01-04', dayName: 'Lun', dateNum: '4', month: 'ene', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't37', subject: 'len', title: '1.1, 1.2, 3.1, 3.2, 4.1', duration: '1h', repaso: 'Repaso 2' },
+              { id: 't38', subject: 'fq', title: 'La materia y modelo atómico', duration: '1h', repaso: 'Repaso 2' },
+              { id: 't39', subject: 'bio', title: 'Salud y enfermedad', duration: '1h', repaso: 'Repaso 2' },
+              { id: 't40', subject: 'len', title: 'Sintaxis (se y 3.º ESO)', duration: '1h', repaso: 'Repaso 1' },
+            ]
+          },
+          {
+            id: '2027-01-05', dayName: 'Mar', dateNum: '5', month: 'ene', hours: '2h', type: 'half-free', note: 'Tarde libre',
+            tasks: [
+              { id: 't41', subject: 'mat', title: 'Potencias, notación científica y raíces', duration: '1h', repaso: 'Repaso 2' },
+              { id: 't42', subject: 'gh', title: 'Bloque 1.7', duration: '1h', repaso: 'Repaso 1' },
+            ]
+          },
+          {
+            id: '2027-01-06', dayName: 'Mié', dateNum: '6', month: 'ene', hours: 'LIBRE', type: 'free', note: 'Descanso total (Reyes)',
+            tasks: []
+          },
+          {
+            id: '2027-01-07', dayName: 'Jue', dateNum: '7', month: 'ene', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't43', subject: 'ing', title: 'Temas 1, 2 y 3', duration: '1h', repaso: 'Repaso 2' },
+              { id: 't44', subject: 'gh', title: 'Bloques 1.5 y 1.6', duration: '1h', repaso: 'Repaso 2' },
+              { id: 't45', subject: 'bio', title: 'Simulacro y dudas', duration: '1h', repaso: 'Repaso' },
+              { id: 't46', subject: 'fq', title: 'Problemas tipo disoluciones/átomo', duration: '1h', repaso: null },
+            ]
+          },
+          {
+            id: '2027-01-08', dayName: 'Vie', dateNum: '8', month: 'ene', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't47', subject: 'len', title: 'Sintaxis (se y 3.º ESO)', duration: '1h', repaso: 'Repaso 2' },
+              { id: 't48', subject: 'mat', title: 'Ejercicios mixtos examen', duration: '1h', repaso: null },
+              { id: 't49', subject: 'bio', title: 'Repaso final esquemas', duration: '1h', repaso: 'Repaso Final' },
+              { id: 't50', subject: 'gh', title: 'Bloque 1.7', duration: '1h', repaso: 'Repaso 2' },
+            ]
+          },
+          {
+            id: '2027-01-09', dayName: 'Sáb', dateNum: '9', month: 'ene', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't51', subject: 'bio', title: 'Biomoléculas + Salud', duration: '1h', repaso: 'Repaso Final' },
+              { id: 't52', subject: 'fq', title: 'Problemas mixtos + Repaso final', duration: '1h', repaso: 'Repaso Final' },
+              { id: 't53', subject: 'mat', title: 'Repaso final examen', duration: '1h', repaso: 'Repaso Final' },
+              { id: 't54', subject: 'len', title: 'Análisis sintáctico completo', duration: '1h', repaso: null },
+            ]
+          },
+          {
+            id: '2027-01-10', dayName: 'Dom', dateNum: '10', month: 'ene', hours: '4h', type: 'normal',
+            tasks: [
+              { id: 't55', subject: 'bio', title: 'Cierre examen 12 ene', duration: '1.5h', repaso: 'Repaso Final' },
+              { id: 't56', subject: 'fq', title: 'Cierre examen 14 ene', duration: '1.5h', repaso: 'Repaso Final' },
+              { id: 't57', subject: 'mat', title: 'Cierre', duration: '1h', repaso: 'Repaso Final' },
+            ]
+          },
+        ]
+      },
+      {
+        title: 'Semana 4 · Vuelta a Clase y Primeros Exámenes (2 h/día)',
+        days: [
+          {
+            id: '2027-01-11', dayName: 'Lun', dateNum: '11', month: 'ene', hours: '2h', type: 'normal', note: 'Inicio clases',
+            tasks: [
+              { id: 't58', subject: 'bio', title: 'Último repaso + test', duration: '1h', repaso: 'Repaso Final' },
+              { id: 't59', subject: 'fq', title: 'Repaso fórmulas y modelo atómico', duration: '1h', repaso: 'Repaso' },
+            ]
+          },
+          {
+            id: '2027-01-12', dayName: 'Mar', dateNum: '12', month: 'ene', hours: '2h', type: 'exam', examSubject: 'bio', examName: 'EXAMEN BIOLOGÍA',
+            tasks: [
+              { id: 't60', subject: 'mat', title: 'Repaso raíces/notación', duration: '1h', repaso: 'Repaso' },
+              { id: 't61', subject: 'fq', title: 'Repaso final', duration: '1h', repaso: 'Repaso Final' },
+            ]
+          },
+          {
+            id: '2027-01-13', dayName: 'Mié', dateNum: '13', month: 'ene', hours: '2h', type: 'normal',
+            tasks: [
+              { id: 't62', subject: 'fq', title: 'Cierre examen 14 ene', duration: '1h', repaso: 'Repaso Final' },
+              { id: 't63', subject: 'mat', title: 'Ejercicios examen 15 ene', duration: '1h', repaso: null },
+            ]
+          },
+          {
+            id: '2027-01-14', dayName: 'Jue', dateNum: '14', month: 'ene', hours: '2h', type: 'exam', examSubject: 'fq', examName: 'EXAMEN FÍSICA Y Q.',
+            tasks: [
+              { id: 't64', subject: 'mat', title: 'Cierre examen 15 ene', duration: '1.5h', repaso: 'Repaso Final' },
+              { id: 't65', subject: 'len', title: "Repaso 'se'", duration: '0.5h', repaso: 'Repaso' },
+            ]
+          },
+          {
+            id: '2027-01-15', dayName: 'Vie', dateNum: '15', month: 'ene', hours: '2h', type: 'exam', examSubject: 'mat', examName: 'EXAMEN MATEMÁTICAS',
+            tasks: [
+              { id: 't66', subject: 'len', title: 'Sintaxis 3.º ESO', duration: '1h', repaso: null },
+              { id: 't67', subject: 'gh', title: 'Bloques 1.5–1.6', duration: '1h', repaso: 'Repaso' },
+            ]
+          },
+          {
+            id: '2027-01-16', dayName: 'Sáb', dateNum: '16', month: 'ene', hours: '2h', type: 'normal',
+            tasks: [
+              { id: 't68', subject: 'len', title: 'Bloques 1.1–4.1', duration: '1h', repaso: null },
+              { id: 't69', subject: 'gh', title: 'Bloque 1.7', duration: '1h', repaso: 'Repaso' },
+            ]
+          },
+          {
+            id: '2027-01-17', dayName: 'Dom', dateNum: '17', month: 'ene', hours: '2h', type: 'normal',
+            tasks: [
+              { id: 't70', subject: 'len', title: 'Análisis sintáctico', duration: '1h', repaso: 'Repaso 1' },
+              { id: 't71', subject: 'gh', title: 'Cronología y mapas', duration: '1h', repaso: 'Repaso 1' },
+            ]
+          },
+        ]
+      },
+      {
+        title: 'Semana 5 · Cierre Lengua y Geografía e Historia (2 h/día)',
+        days: [
+          {
+            id: '2027-01-18', dayName: 'Lun', dateNum: '18', month: 'ene', hours: '2h', type: 'normal',
+            tasks: [
+              { id: 't72', subject: 'len', title: "Bloques + 'se'", duration: '1h', repaso: 'Repaso 2' },
+              { id: 't73', subject: 'gh', title: 'Bloques 1.5–1.7', duration: '1h', repaso: 'Repaso 2' },
+            ]
+          },
+          {
+            id: '2027-01-19', dayName: 'Mar', dateNum: '19', month: 'ene', hours: '2h', type: 'normal',
+            tasks: [
+              { id: 't74', subject: 'len', title: 'Simulacro examen', duration: '1h', repaso: null },
+              { id: 't75', subject: 'gh', title: 'Esquemas y preguntas largas', duration: '1h', repaso: null },
+            ]
+          },
+          {
+            id: '2027-01-20', dayName: 'Mié', dateNum: '20', month: 'ene', hours: '2h', type: 'normal',
+            tasks: [
+              { id: 't76', subject: 'len', title: 'Cierre examen 21 ene', duration: '1.5h', repaso: 'Repaso Final' },
+              { id: 't77', subject: 'gh', title: 'Repaso rápido', duration: '0.5h', repaso: 'Repaso' },
+            ]
+          },
+          {
+            id: '2027-01-21', dayName: 'Jue', dateNum: '21', month: 'ene', hours: '2h', type: 'exam', examSubject: 'len', examName: 'EXAMEN LENGUA',
+            tasks: [
+              { id: 't78', subject: 'gh', title: 'Cierre examen 22 ene', duration: '2h', repaso: 'Repaso Final' },
+            ]
+          },
+          {
+            id: '2027-01-22', dayName: 'Vie', dateNum: '22', month: 'ene', hours: 'FIN', type: 'exam', examSubject: 'gh', examName: 'EXAMEN GEOGRAFÍA E H.',
+            note: 'Fin del calendario de exámenes',
+            tasks: []
+          },
+          null,
+          null,
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'study_calendar_2026_2027_completed_v1';
+    let completedTasks = {};
+    let currentFilter = 'all';
+    let currentView = 'grid';
+
+    // Load saved progress safely
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) completedTasks = JSON.parse(raw);
+      } catch (e) {
+        completedTasks = {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(completedTasks));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    // Build subject filter pills
+    function renderFilterPills() {
+      const container = document.getElementById('subject-filters');
+      container.innerHTML = '';
+      Object.entries(SUBJECTS).forEach(([key, subj]) => {
+        const btn = document.createElement('button');
+        btn.id = `filter-${key}`;
+        btn.onclick = () => toggleFilter(key);
+        const isActive = currentFilter === key;
+        btn.className = `filter-pill px-3 py-1 rounded-full text-xs font-semibold border transition-all inline-flex items-center gap-1.5 ${
+          isActive
+            ? `${subj.pillActive} shadow-sm`
+            : `bg-white text-slate-700 border-slate-200 hover:border-slate-300`
+        }`;
+        btn.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${isActive ? 'bg-white' : subj.dot}"></span>
+          ${subj.name}
+        `;
+        container.appendChild(btn);
+      });
+
+      const allBtn = document.getElementById('filter-all');
+      if (currentFilter === 'all') {
+        allBtn.className = 'filter-pill px-3 py-1 rounded-full text-xs font-semibold border transition-all bg-slate-900 text-white border-slate-900 shadow-sm';
+      } else {
+        allBtn.className = 'filter-pill px-3 py-1 rounded-full text-xs font-semibold border transition-all bg-white text-slate-700 border-slate-200 hover:border-slate-300';
+      }
+    }
+
+    function toggleFilter(key) {
+      currentFilter = (currentFilter === key && key !== 'all') ? 'all' : key;
+      renderFilterPills();
+      renderCalendar();
+    }
+
+    function setView(view) {
+      currentView = view;
+      const gridBtn = document.getElementById('btn-grid-view');
+      const listBtn = document.getElementById('btn-list-view');
+      const gridContainer = document.getElementById('grid-view-container');
+      const listContainer = document.getElementById('list-view-container');
+
+      if (view === 'grid') {
+        gridBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm';
+        listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        gridContainer.classList.remove('hidden');
+        listContainer.classList.add('hidden');
+      } else {
+        listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm';
+        gridBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        listContainer.classList.remove('hidden');
+        gridContainer.classList.add('hidden');
+      }
+    }
+
+    function toggleTask(taskId) {
+      completedTasks[taskId] = !completedTasks[taskId];
+      if (!completedTasks[taskId]) delete completedTasks[taskId];
+      saveProgress();
+      updateProgressUI();
+      renderCalendar();
+    }
+
+    function updateProgressUI() {
+      let total = 0;
+      let done = 0;
+      SCHEDULE_WEEKS.forEach(w => {
+        w.days.forEach(d => {
+          if (!d) return;
+          d.tasks.forEach(t => {
+            total++;
+            if (completedTasks[t.id]) done++;
+          });
+        });
+      });
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-text').textContent = `${pct}% (${done}/${total})`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function resetProgress() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      completedTasks = {};
+      saveProgress();
+      updateProgressUI();
+      renderCalendar();
+      closeConfirmModal();
+    }
+
+    function createTaskHTML(task, compact = true) {
+      const subj = SUBJECTS[task.subject];
+      const isDone = !!completedTasks[task.id];
+      const isDimmed = currentFilter !== 'all' && currentFilter !== task.subject;
+      const isRepaso = !!task.repaso;
+
+      return `
+        <label class="task-card flex items-start gap-2 ${compact ? 'p-2' : 'p-3'} rounded-xl border cursor-pointer select-none ${subj.bg} ${subj.border} ${isRepaso ? 'repaso-border' : ''} ${isDimmed ? 'opacity-20 grayscale' : ''} ${isDone ? 'completed-task' : ''}">
+          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleTask('${task.id}')" class="mt-0.5 rounded border-slate-300 text-slate-900 focus:ring-slate-500 cursor-pointer shrink-0 w-3.5 h-3.5">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1 flex-wrap">
+              <span class="text-[10px] font-bold uppercase tracking-wider ${subj.text}">${subj.short}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-white/80 text-slate-700">${task.duration}</span>
+            </div>
+            <div class="text-xs font-medium text-slate-900 leading-snug mt-0.5">${task.title}</div>
+            ${isRepaso ? `<span class="inline-block mt-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/90 ${subj.text} border ${subj.border}">${task.repaso}</span>` : ''}
+          </div>
+        </label>
+      `;
+    }
+
+    function renderGridView() {
+      const container = document.getElementById('grid-view-container');
+      container.innerHTML = '';
+
+      SCHEDULE_WEEKS.forEach(week => {
+        const weekSection = document.createElement('section');
+        weekSection.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+
+        const header = document.createElement('div');
+        header.className = 'px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between';
+        header.innerHTML = `<h2 class="text-sm font-bold text-slate-800">${week.title}</h2>`;
+        weekSection.appendChild(header);
+
+        const gridWrap = document.createElement('div');
+        gridWrap.className = 'overflow-x-auto custom-scrollbar';
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-7 min-w-[920px] divide-x divide-slate-100';
+
+        week.days.forEach(day => {
+          const cell = document.createElement('div');
+          if (!day) {
+            cell.className = 'bg-slate-50/50 p-3 min-h-[160px]';
+            grid.appendChild(cell);
+            return;
+          }
+
+          const isFree = day.type === 'free';
+          const isHalfFree = day.type === 'half-free';
+          const isExam = day.type === 'exam';
+
+          cell.className = `p-2.5 flex flex-col gap-2 min-h-[180px] ${
+            isFree ? 'bg-slate-100/90' : isExam ? 'bg-amber-50/30' : 'bg-white'
+          }`;
+
+          // Day header
+          let badgeColor = 'bg-slate-100 text-slate-700';
+          if (day.hours === '4h') badgeColor = 'bg-indigo-100 text-indigo-800';
+          else if (day.hours === '2h') badgeColor = 'bg-sky-100 text-sky-800';
+          else if (isFree) badgeColor = 'bg-slate-200 text-slate-600';
+
+          let examBanner = '';
+          if (isExam) {
+            const esubj = SUBJECTS[day.examSubject];
+            examBanner = `
+              <div class="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-extrabold tracking-wide text-white shadow-sm" style="background-color: ${esubj.hex}">
+                <span>★</span>
+                <span class="truncate">${day.examName}</span>
+              </div>
+            `;
+          }
+
+          cell.innerHTML = `
+            <div class="flex items-center justify-between gap-1 pb-1.5 border-b border-slate-100">
+              <div class="flex items-baseline gap-1">
+                <span class="text-xs font-semibold text-slate-400 uppercase">${day.dayName}</span>
+                <span class="text-base font-extrabold text-slate-900">${day.dateNum}</span>
+                <span class="text-[11px] font-medium text-slate-400">${day.month}</span>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeColor}">${day.hours}</span>
+            </div>
+            ${examBanner}
+            ${isFree ? `
+              <div class="flex-1 flex flex-col items-center justify-center text-center p-2">
+                <span class="text-2xl mb-1">🛋️</span>
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Día libre</span>
+                <span class="text-[11px] text-slate-400 mt-0.5">${day.note}</span>
+              </div>
+            ` : `
+              <div class="flex flex-col gap-1.5 flex-1">
+                ${day.tasks.map(t => createTaskHTML(t, true)).join('')}
+                ${isHalfFree ? `
+                  <div class="mt-auto pt-1">
+                    <div class="text-center text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 border border-dashed border-slate-300 rounded-lg py-1.5">
+                      ${day.note}
+                    </div>
+                  </div>
+                ` : ''}
+                ${day.note && !isHalfFree && !isFree ? `
+                  <div class="text-[10px] font-semibold text-slate-500 bg-slate-50 rounded-lg px-2 py-1 text-center border border-slate-200">
+                    ${day.note}
+                  </div>
+                ` : ''}
+              </div>
+            `}
+          `;
+
+          grid.appendChild(cell);
+        });
+
+        gridWrap.appendChild(grid);
+        weekSection.appendChild(gridWrap);
+        container.appendChild(weekSection);
+      });
+    }
+
+    function renderListView() {
+      const container = document.getElementById('list-view-container');
+      container.innerHTML = '';
+
+      SCHEDULE_WEEKS.forEach(week => {
+        const weekHeader = document.createElement('h2');
+        weekHeader.className = 'text-sm font-bold text-slate-700 uppercase tracking-wider pt-2 px-1';
+        weekHeader.textContent = week.title;
+        container.appendChild(weekHeader);
+
+        week.days.forEach(day => {
+          if (!day) return;
+          const isFree = day.type === 'free';
+          const isExam = day.type === 'exam';
+          const isHalfFree = day.type === 'half-free';
+
+          const card = document.createElement('div');
+          card.className = `bg-white rounded-2xl border p-4 shadow-sm ${
+            isFree ? 'border-slate-200 bg-slate-50' : isExam ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200'
+          }`;
+
+          let examBanner = '';
+          if (isExam) {
+            const esubj = SUBJECTS[day.examSubject];
+            examBanner = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold text-white" style="background-color: ${esubj.hex}">★ ${day.examName}</span>`;
+          }
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-xl bg-slate-900 text-white font-extrabold flex flex-col items-center justify-center leading-none">
+                  <span class="text-sm">${day.dateNum}</span>
+                  <span class="text-[9px] uppercase opacity-75">${day.month}</span>
+                </span>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">${day.dayName} ${day.dateNum} de ${day.month}</div>
+                  ${day.note ? `<div class="text-xs font-medium text-slate-500">${day.note}</div>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${examBanner}
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isFree ? 'bg-slate-200 text-slate-600' : 'bg-indigo-100 text-indigo-800'}">${day.hours}</span>
+              </div>
+            </div>
+            ${isFree ? `
+              <div class="text-sm text-slate-500 font-medium flex items-center gap-2 py-1">
+                <span>🛋️</span> Descanso total. ¡Recarga energías!
+              </div>
+            ` : day.tasks.length > 0 ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                ${day.tasks.map(t => createTaskHTML(t, false)).join('')}
+              </div>
+              ${isHalfFree ? `<div class="mt-2.5 text-xs font-semibold text-slate-500 bg-slate-100 border border-dashed border-slate-300 rounded-xl px-3 py-1.5 inline-block">${day.note}</div>` : ''}
+            ` : ''}
+          `;
+
+          container.appendChild(card);
+        });
+      });
+    }
+
+    function renderCalendar() {
+      renderGridView();
+      renderListView();
+    }
+
+    // Initialize app
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      renderFilterPills();
+      updateProgressUI();
+      renderCalendar();
+    });
+  </script>
+</body>
+</html>
